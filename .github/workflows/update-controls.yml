@@ -1,0 +1,40 @@
+name: Update FHEM controls file
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'FHEM/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate controls_wattpilot.txt
+        uses: fhem/fhem-controls-actions@v4.0.3
+        with:
+          filename: controls_wattpilot.txt
+          directory: FHEM
+          extension: .pm
+
+      - name: Commit updated controls file
+        run: |
+          if git diff --quiet controls_wattpilot.txt; then
+            echo "controls_wattpilot.txt is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add controls_wattpilot.txt
+          git commit -m "Update controls_wattpilot.txt [skip ci]"
+          git push

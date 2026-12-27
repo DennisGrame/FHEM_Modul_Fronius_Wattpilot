@@ -335,3 +335,28 @@ cardIndex + 1 (1: 0. card, 2: 1. card, ...)
 | `wss`<br>`wifiSsid` | WIFI SSID |  | `unknown`<br>- |  | :white_large_square: |  |  |
 | `wst`<br>`wifiStaStatus` | WIFI STA Status | R | `integer`<br>`uint8` | Status | :heavy_check_mark: | WiFi STA status (IDLE_STATUS=0, NO_SSID_AVAIL=1, SCAN_COMPLETED=2, CONNECTED=3, CONNECT_FAILED=4, CONNECTION_LOST=5, DISCONNECTED=6, CONNECTING=8, DISCONNECTING=9, NO_SHIELD=10 (for compatibility with WiFi Shield library)) | `3` |
 | `zfo`<br>`zeroFeedinOffset` | Zero Feedin Offset | R/W | `float`<br>`float` | Config | :white_large_square: | zeroFeedinOffset in W | `200` |
+
+## FHEM-Modul Zuordnung (`FHEM/72_Wattpilot.pm` v2.1.0)
+
+| API-Feld | FHEM-Reading | FHEM `set`-Befehl | Hinweise |
+| :--- | :--- | :--- | :--- |
+| `car` | `CarState` | – | 0=Unknown, 1=Idle, 2=Charging, 3=WaitCar, 4=Complete, 5=Error |
+| `frc` | `Laden_starten` | `Laden_starten <Start\|Stop\|ForceOn>` | 0=Start/Neutral, 1=Stop, 2=ForceOn |
+| `alw` | `Ladefreigabe` | – | `yes` / `no` |
+| `amp` / `ama` / `acu` | `Strom` / `Max_Strom` / `Erlaubter_Strom` | `Strom <6-32>`, `Max_Strom <6-32>` | Ampere |
+| `adi` / `cbl` | `Adapter_16A` / `Kabel_Max_A` | – | 16A-Adapter & Kabelcodierung |
+| `lmo` | `Modus` | `Modus <Default\|Eco\|NextTrip>` | 3=Default, 4=Eco, 5=NextTrip |
+| `psm` / `pnp` | `Phasenmodus` / `Aktive_Phasen` | `Phasenmodus <Auto\|1-phasig\|3-phasig>` | 0=Auto, 1=1-phasig, 2=3-phasig |
+| `ftt` | `Zeit_NextTrip` | `Zeit_NextTrip <hh:mm>` | Sekunden ab Mitternacht |
+| `fte` | `Energie_NextTrip` | `Energie_NextTrip <0.1-200>` | API in Wh, Modul in kWh |
+| `cco` | `Auto_Verbrauch_100km` | `Auto_Verbrauch_100km <1-50>` | kWh/100 km |
+| `dwo` | `Ladelimit_kWh` | `Ladelimit_kWh <0-100>` | API in Wh (`null` = deaktiviert) |
+| `fup` / `fst` / `fam` / `fot` | `PV_Ueberschuss`, `PV_Startleistung`, `PV_Batterie_Schwelle`, `Ohmpilot_Schwelle` | identische `set`-Namen | Native Fronius PV-/Speicher-/Ohmpilot-Parameter |
+| `fap` / `fre` / `fzf` / `fmt` | `Ladepausen`, `Im_Eco_Bleiben`, `Nulleinspeisung`, `Mindestladezeit_Min` | identische `set`-Namen | `fmt` in ms (Modul in Minuten) |
+| `fbuf_ohmpilotTemperature` | `Ohmpilot_Temp` | – | °C |
+| `ust` / `upo` / `acs` | `Kabelverriegelung`, `Stromausfall_Entriegeln`, `Zugang` | identische `set`-Namen | Komfort- & Zugangseinstellungen |
+| `lbr` / `lse` | `LED_Helligkeit`, `LED_Energiesparen` | identische `set`-Namen | `lbr` 0–255 → 0–100 % |
+| `c0i..c9i`, `c0n..c9n`, `c0e..c9e`, `cards`, `trx`, `lrn`, `del`, `lrc`, `lrr` | `RFID_Karte_1..10_*`, `RFID_Karte`, `RFID_Aktiv_*`, `RFID_Letzter_Scan` | `RFID_Aktivieren`, `RFID_Anlernen`, `RFID_Name`, `RFID_Reset_Energie`, `RFID_Loeschen` | Native RFID-Ladekarten-Verwaltung (10 Slots) |
+| `err` / `modelStatus` | `Fehler` / `Fehler_Code` / `Status_Grund` | – | Klartext-Zuordnung im Modul |
+| `nrg` / `wh` / `eto` / `tma` / `rssi` / `fhz` | `Voltage_L1..3`, `Current_L1..3`, `Power_L1..3`, `power`, `Energie_seit_Anstecken`, `EnergyTotal`, `Temp_Platine`, `Temp_Anschluss`, `WLAN_RSSI`, `Netzfrequenz` | – | Hochfrequente Messwerte (`interval`-limitiert) |
+
