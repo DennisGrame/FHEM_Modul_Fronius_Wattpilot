@@ -1,0 +1,15 @@
+FHEM Fronius Wattpilot last change:
+2026-12-27
+ - release:  72_Wattpilot.pm v2.1.0: Watchdog/Reconnect, JSON-Stream-Parser,
+             PV-Ueberschuss/Speicher/Ohmpilot, Phasenmodus, Ladelimit_kWh,
+             NextTrip (Energie_NextTrip 0.1-200 kWh, Auto_Verbrauch_100km 1-50),
+             native RFID-Ladekarten-Verwaltung (Slots 1-10), FHEM update support
+ - info:     Full changelog: https://github.com/DennisGrame/FHEM_Modul_Fronius_Wattpilot/blob/main/CHANGELOG.md
+2026-04-24
+ - feature:  72_Wattpilot.pm v1.2.0: Wattpilot Flex (bcrypt), Keystore Password
+2026-03-07
+ - change:   72_Wattpilot.pm v1.1.1: PBKDF2 optimization
+2026-01-26
+ - feature:  72_Wattpilot.pm v1.1.0: Added Energie_seit_Anstecken reading
+2026-01-06
+ - new:      72_Wattpilot.pm v1.0.0: Initial release
