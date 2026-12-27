@@ -41,15 +41,17 @@ Das Repository stellt eine automatisch gepflegte `controls_wattpilot.txt` bereit
 ```text
 update add https://raw.githubusercontent.com/DennisGrame/FHEM_Modul_Fronius_Wattpilot/main/controls_wattpilot.txt
 update
-reload 72_Wattpilot
+shutdown restart
 ```
 
-Alternativ für eine einmalige Aktualisierung ohne dauerhaftes Hinzufügen:
+Alternativ für ein gezieltes Einzel-Update nur für das Wattpilot-Modul (ohne vollständiges FHEM-Update):
 
 ```text
 update all https://raw.githubusercontent.com/DennisGrame/FHEM_Modul_Fronius_Wattpilot/main/controls_wattpilot.txt
-reload 72_Wattpilot
+shutdown restart
 ```
+
+*(Bei kleineren Updates ohne Neustart genügt nach `update all ...` auch `reload 72_Wattpilot`; beim Sprung von v1.x auf v2.1.0 wird ein `shutdown restart` empfohlen.)*
 
 ### Option B: Manuelle Installation
 
