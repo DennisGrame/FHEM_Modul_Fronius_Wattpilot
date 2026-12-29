@@ -1,7 +1,7 @@
 ##############################################
 #
 # Steuerung für Fronius Wattpilot Wallbox via WebSocket API V2
-# Version 2.1.0 (27.12.2026) - inkl. nativer RFID-Ladekarten-Verwaltung (43.4-rc1)
+# Version 2.1.1 (29.12.2026) - Bugfix Startup-Doppelconnect & Timer-Bereinigung
 #
 # (c) 2026 Dennis Gramespacher
 #
@@ -191,7 +191,7 @@ sub Wattpilot_Define($$) {
 
     $hash->{DeviceName}           = "ws:$ip:80/ws";
     $hash->{SERIAL}               = $serial;
-    $hash->{MODULE_VERSION}       = "2.1.0";
+    $hash->{MODULE_VERSION}       = "2.1.1";
     $hash->{STATE}                = "Initialized";
     $hash->{header}{'User-Agent'} = 'FHEM';
     $hash->{helper}{reconnects}   = 0;
@@ -200,6 +200,9 @@ sub Wattpilot_Define($$) {
     $hash->{helper}{connect_ts}   = 0;
 
     $modules{Wattpilot}{defptr}{$name} = $hash;
+
+    RemoveInternalTimer($hash, "Wattpilot_Connect");
+    RemoveInternalTimer($hash, "Wattpilot_Watchdog");
 
     my $password = Wattpilot_GetPassword($hash);
     if (defined($password) && $password ne "") {
@@ -430,7 +433,7 @@ sub Wattpilot_Parse($$) {
         Wattpilot_SendAuth($hash, $json);
     } elsif ($type eq 'authSuccess') {
         Log3 $name, 2, "Wattpilot ($name) - Authentication Successful";
-        $hash->{MODULE_VERSION}  = "2.1.0";
+        $hash->{MODULE_VERSION}  = "2.1.1";
         $hash->{helper}{backoff} = 10;
         $hash->{helper}{last_rx} = gettimeofday();
         readingsSingleUpdate($hash, "state", "connected", 1);
@@ -950,8 +953,9 @@ sub Wattpilot_Set($@) {
 
     if ($cmd eq 'reconnect') {
         Log3 $hash, 3, "Wattpilot ($name) - Manual reconnect requested";
-        $hash->{MODULE_VERSION} = "2.1.0";
+        $hash->{MODULE_VERSION} = "2.1.1";
         RemoveInternalTimer($hash, "Wattpilot_Connect");
+        RemoveInternalTimer($hash, "Wattpilot_Watchdog");
         DevIo_CloseDev($hash);
         $hash->{buffer}          = "";
         $hash->{helper}{backoff} = 10;
@@ -1155,7 +1159,7 @@ sub Wattpilot_Get($@) {
       . "RFID aktiv: %s | Karten: %s\n"
       . "Temperatur: Platine %s °C / Anschluss %s °C",
         $name,
-        $hash->{MODULE_VERSION} // '2.1.0',
+        $hash->{MODULE_VERSION} // '2.1.1',
         ReadingsVal($name, "version", "?"),
         ReadingsVal($name, "state", "?"),
         $age,
@@ -1211,11 +1215,15 @@ sub Wattpilot_Attr(@) {
     return undef if (!$hash);
 
     if ($attrName eq "disable") {
-        if ($cmd eq "set" && $attrVal eq "1") {
+        if ($cmd eq "set" && defined($attrVal) && $attrVal eq "1") {
             RemoveInternalTimer($hash);
             DevIo_CloseDev($hash);
             readingsSingleUpdate($hash, "state", "disabled", 1);
-        } elsif ($cmd eq "del" || $attrVal eq "0") {
+        } elsif ($cmd eq "del" || (defined($attrVal) && $attrVal eq "0")) {
+            return undef if (!$init_done);
+            return undef if (DevIo_IsOpen($hash) && ReadingsVal($name, "state", "") eq "connected");
+            RemoveInternalTimer($hash, "Wattpilot_Connect");
+            RemoveInternalTimer($hash, "Wattpilot_Watchdog");
             my $password = Wattpilot_GetPassword($hash);
             if (defined($password) && $password ne "") {
                 readingsSingleUpdate($hash, "state", "disconnected", 1);
@@ -1311,7 +1319,7 @@ sub Wattpilot_DeleteStoredSecrets {
 =begin html
 
 <a name="Wattpilot"></a>
-<h3>Wattpilot (v2.1.0)</h3>
+<h3>Wattpilot (v2.1.1)</h3>
 <ul>
   <li>Controls a Fronius Wattpilot Wallbox 100% locally via WebSocket API V2 (no cloud/internet required).</li>
   <li>Supports PBKDF2 and bcrypt authentication, automatic keepalive/watchdog reconnection, charging modes, phase switching, NextTrip energy/time/consumption, hardware kWh limit, PV surplus / battery / Ohmpilot thresholds, cable lock, access control, LED settings, native RFID card management (slots 1–10), and full diagnostics.</li>
@@ -1365,7 +1373,7 @@ sub Wattpilot_DeleteStoredSecrets {
 =begin html_DE
 
 <a name="Wattpilot"></a>
-<h3>Wattpilot (v2.1.0)</h3>
+<h3>Wattpilot (v2.1.1)</h3>
 <ul>
   <li>Steuert eine Fronius Wattpilot Wallbox 100 % lokal über die WebSocket API V2 (ohne Cloud/Internet).</li>
   <li>Unterstützt PBKDF2 und bcrypt, automatischen Watchdog-Reconnect, alle Lademodi, Phasenumschaltung (Auto/1p/3p), NextTrip Zeit, Energie &amp; Verbrauch, Hardware-kWh-Limit, native Fronius PV-/Speicher-/Ohmpilot-Schwellen, Kabelverriegelung, Zugangskontrolle, LED-Einstellungen, native RFID-Ladekarten-Verwaltung (Slots 1–10) und volle Diagnose.</li>

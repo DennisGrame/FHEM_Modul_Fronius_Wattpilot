@@ -336,7 +336,7 @@ cardIndex + 1 (1: 0. card, 2: 1. card, ...)
 | `wst`<br>`wifiStaStatus` | WIFI STA Status | R | `integer`<br>`uint8` | Status | :heavy_check_mark: | WiFi STA status (IDLE_STATUS=0, NO_SSID_AVAIL=1, SCAN_COMPLETED=2, CONNECTED=3, CONNECT_FAILED=4, CONNECTION_LOST=5, DISCONNECTED=6, CONNECTING=8, DISCONNECTING=9, NO_SHIELD=10 (for compatibility with WiFi Shield library)) | `3` |
 | `zfo`<br>`zeroFeedinOffset` | Zero Feedin Offset | R/W | `float`<br>`float` | Config | :white_large_square: | zeroFeedinOffset in W | `200` |
 
-## FHEM-Modul Zuordnung (`FHEM/72_Wattpilot.pm` v2.1.0)
+## FHEM-Modul Zuordnung (`FHEM/72_Wattpilot.pm` v2.1.1)
 
 | API-Feld | FHEM-Reading | FHEM `set`-Befehl | Hinweise |
 | :--- | :--- | :--- | :--- |

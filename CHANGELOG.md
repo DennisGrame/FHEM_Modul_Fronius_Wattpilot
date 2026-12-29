@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [v2.1.1] - 2026-12-29
+
+### Behoben
+
+- **Startup-Doppelconnect bei `attr <name> disable 0`:** `Wattpilot_Attr` ignoriert `disable 0` / `deleteattr disable` nun während des FHEM-Starts (`!$init_done`) und bereinigt vorhandene `Wattpilot_Connect`- und `Wattpilot_Watchdog`-Timer vor dem Neuplanen. Dadurch wird der erste WebSocket-Handshake beim FHEM-Neustart nicht mehr durch einen zweiten Connect-Timer abgebrochen (`Connection closed by peer`). `disable 1` greift beim Start weiterhin sofort.
+- **Kein unnötiger Reconnect im Betrieb:** `attr <name> disable 0` und `deleteattr <name> disable` lösen zur Laufzeit keinen Reconnect mehr aus, wenn das Modul bereits sauber verbunden (`connected`) ist.
+- **Saubere Timer-Bereinigung:** `Wattpilot_Define` entfernt vorhandene Connect-/Watchdog-Timer vor dem Anlegen neuer Timer (relevant bei `defmod`), und `set <name> reconnect` räumt nun zusätzlich einen laufenden `Wattpilot_Watchdog`-Timer sauber auf.
+
 ## [v2.1.0] - 2026-12-27
 
 ### Hinzugefügt

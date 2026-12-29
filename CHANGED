@@ -1,4 +1,8 @@
 FHEM Fronius Wattpilot last change:
+2026-12-29
+ - bugfix:   72_Wattpilot.pm v2.1.1: Startup-Doppelconnect bei attr disable 0 behoben
+             ($init_done-Pruefung, kein unnoetiger Reconnect wenn connected),
+             Timer-Bereinigung bei defmod und set reconnect
 2026-12-27
  - release:  72_Wattpilot.pm v2.1.0: Watchdog/Reconnect, JSON-Stream-Parser,
              PV-Ueberschuss/Speicher/Ohmpilot, Phasenmodus, Ladelimit_kWh,

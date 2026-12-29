@@ -1,4 +1,4 @@
-# FHEM Modul: 72_Wattpilot.pm – Benutzerhandbuch (v2.1.0)
+# FHEM Modul: 72_Wattpilot.pm – Benutzerhandbuch (v2.1.1)
 
 Dieses Dokument beschreibt die Installation und Einrichtung des Fronius Wattpilot Moduls für FHEM. Das Modul ermöglicht die **100 % lokale** Steuerung und Auswertung der Wallbox über das Heimnetzwerk per WebSocket API V2 (ohne Cloud).
 
